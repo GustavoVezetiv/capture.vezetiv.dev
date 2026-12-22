@@ -31,20 +31,26 @@ Mantenha computador e celular na mesma rede. Se a rede bloquear o modo LAN, use 
 
 ## Configurar envio para o Hub
 
-Para enviar capturas reais, defina a URL base do Hub antes de iniciar o Expo:
+Copie o exemplo e preencha os três valores antes de iniciar o Expo:
 
 ```powershell
-$env:EXPO_PUBLIC_HUB_API_URL="https://hub.vezetiv.dev"
-$env:EXPO_PUBLIC_SUPABASE_URL="https://seu-projeto.supabase.co"
-$env:EXPO_PUBLIC_SUPABASE_ANON_KEY="sua-chave-anon-ou-publishable"
+Copy-Item .env.example .env.local
 npm run start:lan
 ```
 
-O app enviará `multipart/form-data` para:
+- `EXPO_PUBLIC_HUB_API_URL`: `https://hub.vezetiv.dev`
+- `EXPO_PUBLIC_SUPABASE_URL`: URL do projeto Supabase usado pelo Hub
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY`: chave anon ou publishable do mesmo projeto (nunca a `service_role`)
 
-```text
-POST {EXPO_PUBLIC_HUB_API_URL}/api/voice-captures
-```
+O login do app usa o mesmo e-mail e senha do Hub. O arquivo `.env.local` fica fora do Git.
+
+O envio tem duas etapas, ambas com o token da sessão:
+
+1. O áudio vai direto para o bucket privado `voice-captures` do Supabase, em `<id do usuário>/<id local>/<arquivo>`.
+2. O app registra a captura com um JSON em `POST {EXPO_PUBLIC_HUB_API_URL}/api/voice-captures`.
+
+O áudio não passa pelo Hub porque a Vercel recusa requisições acima de 4,5 MB. O limite por captura é 50 MB, cerca de
+1h40 de gravação. Reenviar a mesma captura não cria duplicata.
 
 Se `EXPO_PUBLIC_HUB_API_URL` não estiver definida, o app mantém gravação, listagem, reprodução e exclusão locais funcionando, mas mostra um erro claro ao tentar enviar para o Hub. Se as variáveis do Supabase não estiverem definidas, o app mostra erro claro ao tentar login.
 
@@ -95,8 +101,8 @@ O modo Tunnel depende do serviço externo usado pelo Expo. Se ele falhar, tente 
 - Arquivo de áudio salvo no diretório `document` do app.
 - Lista de capturas recentes com data, duração e status.
 - Login com Supabase Auth usando email/senha antes da tela de capturas.
-- Tela de detalhes com player de áudio, metadados, exclusão e envio autenticado para o Hub via `multipart/form-data`.
-- `src/services/hubApi.ts` concentra o upload e a leitura futura de status remoto.
+- Tela de detalhes com player de áudio, metadados, exclusão, envio autenticado para o Hub e status do processamento.
+- `src/services/hubApi.ts` concentra o upload e a leitura do status remoto.
 
 ## Decisões da base mobile
 
@@ -104,7 +110,7 @@ O modo Tunnel depende do serviço externo usado pelo Expo. Se ele falhar, tente 
 - `expo-audio` foi escolhido por ser biblioteca Expo para gravação e reprodução, compatível com Expo Go.
 - AsyncStorage é suficiente nesta fase porque persistimos apenas metadados simples.
 - A navegação está em estado local para evitar dependência extra no protótipo.
-- Autenticação, IA e integrações externas ficam fora do MVP inicial.
+- A IA roda somente no Hub e apenas sugere; nada é criado no Google Tasks pelo app.
 
 ## Builds futuras
 
@@ -122,7 +128,5 @@ Funcionalidades como gravação em background, foreground service, notificaçõe
 
 ## Preparado para a próxima fase
 
-- Evoluir autenticação e contrato do Hub a partir de `EXPO_PUBLIC_HUB_API_URL`.
-- Adicionar autenticação quando o Hub exigir sessão.
-- Evoluir status remoto via `getVoiceCaptureStatus`.
+- Aceitar, rejeitar e editar sugestões no Hub.
 - Migrar de AsyncStorage para SQLite se os metadados crescerem ou precisarem de filtros mais ricos.

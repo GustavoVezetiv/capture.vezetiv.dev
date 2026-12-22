@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AudioPlayer } from '../components/AudioPlayer';
 import { PrimaryButton } from '../components/PrimaryButton';
-import { uploadVoiceCapture } from '../services/hubApi';
+import { getVoiceCaptureStatus, uploadVoiceCapture } from '../services/hubApi';
 import { deleteCapture, updateCapture } from '../storage/captureStorage';
 import { VoiceCapture } from '../types/capture';
 import { formatDateTime, formatDuration, formatStatus } from '../utils/format';
@@ -22,6 +22,41 @@ export function CaptureDetailsScreen({
   onCaptureUpdated,
 }: CaptureDetailsScreenProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
+
+  const checkHubStatus = useCallback(
+    async (remoteId: string, silent: boolean) => {
+      setIsCheckingStatus(true);
+
+      try {
+        const hub = await getVoiceCaptureStatus(remoteId);
+        const updated = await updateCapture(capture.id, {
+          status: hub.processed ? 'processado' : 'enviado',
+          hubStatus: hub.label,
+        });
+
+        if (updated) {
+          onCaptureUpdated(updated);
+        }
+      } catch (error) {
+        if (!silent) {
+          Alert.alert(
+            'Erro ao consultar o Hub',
+            error instanceof Error ? error.message : 'Tente novamente.',
+          );
+        }
+      } finally {
+        setIsCheckingStatus(false);
+      }
+    },
+    [capture.id, onCaptureUpdated],
+  );
+
+  useEffect(() => {
+    if (capture.remoteId) {
+      checkHubStatus(capture.remoteId, true);
+    }
+  }, [capture.remoteId, checkHubStatus]);
 
   const sendToHub = async () => {
     setIsUploading(true);
@@ -110,11 +145,19 @@ export function CaptureDetailsScreen({
         </View>
 
         <View style={styles.actions}>
-          <PrimaryButton
-            label={isUploading ? 'Enviando...' : 'Enviar para o Hub'}
-            onPress={sendToHub}
-            disabled={isUploading}
-          />
+          {capture.remoteId ? (
+            <PrimaryButton
+              label={isCheckingStatus ? 'Consultando...' : 'Atualizar status'}
+              onPress={() => capture.remoteId && checkHubStatus(capture.remoteId, false)}
+              disabled={isCheckingStatus}
+            />
+          ) : (
+            <PrimaryButton
+              label={isUploading ? 'Enviando...' : 'Enviar para o Hub'}
+              onPress={sendToHub}
+              disabled={isUploading}
+            />
+          )}
           <PrimaryButton label="Excluir captura" onPress={confirmDelete} variant="danger" />
         </View>
       </ScrollView>

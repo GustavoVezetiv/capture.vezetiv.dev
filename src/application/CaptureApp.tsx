@@ -20,11 +20,11 @@ export function CaptureApp() {
     setCaptures(nextCaptures);
   }, []);
 
-  const handleCaptureUpdated = (updatedCapture: VoiceCapture) => {
+  const handleCaptureUpdated = useCallback((updatedCapture: VoiceCapture) => {
     setCaptures((currentCaptures) =>
       currentCaptures.map((capture) => (capture.id === updatedCapture.id ? updatedCapture : capture)),
     );
-  };
+  }, []);
 
   const handleCaptureDeleted = (id: string) => {
     setCaptures((currentCaptures) => currentCaptures.filter((capture) => capture.id !== id));
