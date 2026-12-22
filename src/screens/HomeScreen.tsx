@@ -30,6 +30,9 @@ type ActiveRecording = {
 
 const RECORDING_OPTIONS = {
   ...RecordingPresets.HIGH_QUALITY,
+  // Voz em mono a 64 kbps: 30 minutos ficam em torno de 14 MB, metade do preset original.
+  numberOfChannels: 1,
+  bitRate: 64000,
   directory: 'document' as const,
 };
 

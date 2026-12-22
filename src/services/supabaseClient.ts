@@ -1,7 +1,7 @@
 import 'react-native-url-polyfill/auto';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, processLock } from '@supabase/supabase-js';
+import { createClient, processLock, type Session } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -48,7 +48,7 @@ export function assertSupabaseConfigured(): void {
   }
 }
 
-export async function getCurrentAccessToken(): Promise<string> {
+export async function getCurrentSession(): Promise<Session> {
   assertSupabaseConfigured();
 
   const { data, error } = await supabase.auth.getSession();
@@ -57,11 +57,19 @@ export async function getCurrentAccessToken(): Promise<string> {
     throw new Error(`Erro ao ler sessao Supabase: ${error.message}`);
   }
 
-  const accessToken = data.session?.access_token;
-
-  if (!accessToken) {
+  if (!data.session) {
     throw new Error('Sessao ausente ou expirada. Faca login novamente para enviar ao Hub.');
   }
 
-  return accessToken;
+  return data.session;
+}
+
+export function getStorageUploadRequest(bucket: string, path: string, accessToken: string) {
+  return {
+    url: `${supabaseUrl?.replace(/\/$/, '')}/storage/v1/object/${bucket}/${path}`,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      apikey: supabaseAnonKey ?? '',
+    },
+  };
 }
