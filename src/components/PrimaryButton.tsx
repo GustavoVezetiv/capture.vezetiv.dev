@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { type Colors, useStyles } from '../theme';
 
 type PrimaryButtonProps = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'light' | 'deep';
   disabled?: boolean;
   style?: ViewStyle;
 };
@@ -15,6 +16,7 @@ export function PrimaryButton({
   disabled = false,
   style,
 }: PrimaryButtonProps) {
+  const styles = useStyles(createStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -28,43 +30,34 @@ export function PrimaryButton({
         style,
       ]}
     >
-      <Text style={[styles.label, variant !== 'primary' && styles.darkLabel]}>{label}</Text>
+      <Text style={[styles.label, styles[`${variant}Label`]]}>{label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    alignItems: 'center',
-    borderRadius: 8,
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  primary: {
-    backgroundColor: '#176B5B',
-  },
-  secondary: {
-    backgroundColor: '#D9E8E4',
-  },
-  danger: {
-    backgroundColor: '#F4D3CE',
-  },
-  ghost: {
-    backgroundColor: '#F0F2F1',
-  },
-  disabled: {
-    opacity: 0.55,
-  },
-  pressed: {
-    opacity: 0.8,
-  },
-  label: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  darkLabel: {
-    color: '#1B2B28',
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    button: {
+      alignItems: 'center',
+      borderRadius: 16,
+      justifyContent: 'center',
+      minHeight: 52,
+      paddingHorizontal: 16,
+    },
+    primary: { backgroundColor: colors.violet },
+    secondary: { backgroundColor: colors.blockStrong },
+    ghost: { backgroundColor: colors.block },
+    danger: { backgroundColor: colors.dangerBlock },
+    // Para usar dentro do bloco violeta.
+    light: { backgroundColor: '#FFFFFF' },
+    deep: { backgroundColor: colors.violetDeep },
+    disabled: { opacity: 0.55 },
+    pressed: { opacity: 0.8 },
+    label: { fontSize: 16, fontWeight: '700' },
+    primaryLabel: { color: '#FFFFFF' },
+    secondaryLabel: { color: colors.ink },
+    ghostLabel: { color: colors.ink },
+    dangerLabel: { color: colors.dangerInk },
+    lightLabel: { color: '#141414' },
+    deepLabel: { color: '#FFFFFF' },
+  });
