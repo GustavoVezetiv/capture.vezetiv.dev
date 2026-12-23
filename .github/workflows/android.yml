@@ -1,0 +1,69 @@
+# Gera o APK do Capture e abre o app num Android virtual para conferir se ele inicia.
+name: Android
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EXPO_NO_TELEMETRY: 1
+      EXPO_PUBLIC_HUB_API_URL: ${{ vars.EXPO_PUBLIC_HUB_API_URL }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform android --no-install
+      - name: Montar o APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capture-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+      - name: Abrir num Android virtual
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          IMG='system-images;android-34;google_apis;x86_64'
+          (yes || true) | sdkmanager --install emulator "$IMG" > /dev/null
+          echo no | avdmanager create avd -n teste -k "$IMG" -d pixel_6 --force
+          nohup emulator -avd teste -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulador.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb install -r android/app/build/outputs/apk/release/app-release.apk
+          mkdir -p telas
+          adb logcat -c
+          for tema in no yes; do
+            adb shell cmd uimode night "$tema"
+            adb shell am force-stop dev.vezetiv.capture
+            adb shell monkey -p dev.vezetiv.capture -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb exec-out screencap -p > "telas/escuro-$tema.png"
+            adb shell pidof dev.vezetiv.capture
+          done
+          adb logcat -d -s AndroidRuntime:E ReactNativeJS:V | tee telas/registro.txt
+          ! grep -q 'FATAL EXCEPTION' telas/registro.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: telas
+          if-no-files-found: ignore

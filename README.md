@@ -112,6 +112,14 @@ O modo Tunnel depende do serviço externo usado pelo Expo. Se ele falhar, tente 
 - A navegação está em estado local para evitar dependência extra no protótipo.
 - A IA roda somente no Hub e apenas sugere; nada é criado no Google Tasks pelo app.
 
+## Gerar o APK
+
+O GitHub monta o app em **Actions → Android → Run workflow** e também em cada PR. O arquivo sai em `capture-apk`, na página da execução. O mesmo processo abre o app num Android virtual, em tema claro e escuro, e guarda as telas em `telas`.
+
+As três variáveis `EXPO_PUBLIC_*` ficam em **Settings → Secrets and variables → Actions → Variables**. Elas são públicas por natureza, porque vão dentro do app; nunca coloque a `service_role` ali.
+
+O APK serve para instalar direto no aparelho. Para a Play Store é preciso uma assinatura própria.
+
 ## Builds futuras
 
 Quando for necessário gerar APK, development build ou usar recursos que dependam de configuração nativa, a estratégia será EAS Build na nuvem.
