@@ -30,7 +30,7 @@ export function formatStatus(status: CaptureStatus): string {
     enviado: 'Enviado',
     processado: 'Processado',
     erro: 'Erro',
-    enviado_mock: 'Enviado mock',
+    enviado_mock: 'Envio de teste',
   };
 
   return labels[status];

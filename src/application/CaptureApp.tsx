@@ -7,8 +7,10 @@ import { HomeScreen } from '../screens/HomeScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { supabase } from '../services/supabaseClient';
 import { VoiceCapture } from '../types/capture';
+import { type Colors, useStyles } from '../theme';
 
 export function CaptureApp() {
+  const styles = useStyles(createStyles);
   const [captures, setCaptures] = useState<VoiceCapture[]>([]);
   const [selectedCaptureId, setSelectedCaptureId] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -60,7 +62,7 @@ export function CaptureApp() {
   if (isLoadingSession) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#176B5B" />
+        <ActivityIndicator color="#6546F0" />
       </View>
     );
   }
@@ -90,11 +92,12 @@ export function CaptureApp() {
   );
 }
 
-const styles = StyleSheet.create({
-  loading: {
-    alignItems: 'center',
-    backgroundColor: '#F7FAF9',
-    flex: 1,
-    justifyContent: 'center',
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    loading: {
+      alignItems: 'center',
+      backgroundColor: colors.page,
+      flex: 1,
+      justifyContent: 'center',
+    },
+  });

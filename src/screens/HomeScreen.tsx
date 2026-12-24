@@ -15,6 +15,7 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { createCapture, listCaptures } from '../storage/captureStorage';
 import { VoiceCapture } from '../types/capture';
 import { formatDuration } from '../utils/format';
+import { type Colors, useStyles } from '../theme';
 
 type HomeScreenProps = {
   captures: VoiceCapture[];
@@ -43,6 +44,7 @@ const QUICK_RECORDINGS = [
 ];
 
 export function HomeScreen({ captures, onCapturesChange, onOpenCapture, onSignOut }: HomeScreenProps) {
+  const styles = useStyles(createStyles);
   const audioRecorder = useAudioRecorder(RECORDING_OPTIONS);
   const [activeRecording, setActiveRecording] = useState<ActiveRecording | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -67,7 +69,7 @@ export function HomeScreen({ captures, onCapturesChange, onOpenCapture, onSignOu
       const permission = await AudioModule.requestRecordingPermissionsAsync();
 
       if (!permission.granted) {
-        Alert.alert('Permissao necessaria', 'Autorize o microfone para gravar capturas.');
+        Alert.alert('Permissão necessária', 'Autorize o microfone para gravar capturas.');
         return;
       }
 
@@ -83,7 +85,7 @@ export function HomeScreen({ captures, onCapturesChange, onOpenCapture, onSignOu
         targetDurationSeconds,
       });
     } catch (error) {
-      Alert.alert('Erro ao iniciar gravacao', getErrorMessage(error));
+      Alert.alert('Erro ao iniciar gravação', getErrorMessage(error));
     }
   };
 
@@ -100,7 +102,7 @@ export function HomeScreen({ captures, onCapturesChange, onOpenCapture, onSignOu
       const fileUri = audioRecorder.uri;
 
       if (!fileUri) {
-        throw new Error('A gravacao terminou sem URI de arquivo.');
+        throw new Error('A gravação terminou sem gerar o arquivo.');
       }
 
       await createCapture({
@@ -112,7 +114,7 @@ export function HomeScreen({ captures, onCapturesChange, onOpenCapture, onSignOu
       setActiveRecording(null);
       setElapsedSeconds(0);
     } catch (error) {
-      Alert.alert('Erro ao parar gravacao', getErrorMessage(error));
+      Alert.alert('Erro ao parar gravação', getErrorMessage(error));
     } finally {
       stopInProgressRef.current = false;
     }
@@ -163,36 +165,37 @@ export function HomeScreen({ captures, onCapturesChange, onOpenCapture, onSignOu
                 <Text style={styles.title}>Vozetiv Capture</Text>
                 <PrimaryButton label="Sair" onPress={onSignOut} variant="ghost" style={styles.signOutButton} />
               </View>
-              <Text style={styles.subtitle}>Captura de Voz para ideias, tarefas e observacoes do Hub.</Text>
+              <Text style={styles.subtitle}>Captura de voz para ideias, tarefas e observações do Hub.</Text>
             </View>
 
             <View style={styles.recorderPanel}>
               {activeRecording ? (
                 <>
                   <Text style={styles.recordingLabel}>
-                    {remainingSeconds === null ? 'Gravacao livre' : 'Gravacao com limite'}
+                    {remainingSeconds === null ? 'Gravação livre' : 'Gravação com limite'}
                   </Text>
                   <Text style={styles.timer}>
                     {formatDuration(remainingSeconds === null ? elapsedSeconds : remainingSeconds)}
                   </Text>
-                  <PrimaryButton label="Parar gravacao" onPress={stopRecording} variant="danger" />
+                  <PrimaryButton label="Parar gravação" onPress={stopRecording} variant="light" />
                 </>
               ) : (
                 <>
-                  <Text style={styles.panelTitle}>Gravacao rapida</Text>
+                  <Text style={styles.panelTitle}>Gravação rápida</Text>
                   <View style={styles.quickGrid}>
                     {QUICK_RECORDINGS.map((item) => (
                       <PrimaryButton
                         key={item.seconds}
                         label={item.label}
                         onPress={() => startRecording(item.seconds)}
+                        variant="light"
                         style={styles.quickButton}
                       />
                     ))}
                     <PrimaryButton
-                      label="Gravacao livre"
+                      label="Gravação livre"
                       onPress={() => startRecording()}
-                      variant="secondary"
+                      variant="deep"
                       style={styles.quickButton}
                     />
                   </View>
@@ -218,84 +221,84 @@ function getErrorMessage(error: unknown): string {
   return 'Tente novamente.';
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    backgroundColor: '#F7FAF9',
-    flex: 1,
-  },
-  content: {
-    padding: 20,
-    paddingBottom: 40,
-  },
-  header: {
-    gap: 18,
-  },
-  title: {
-    color: '#10201D',
-    flex: 1,
-    fontSize: 38,
-    fontWeight: '900',
-  },
-  titleRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 12,
-  },
-  signOutButton: {
-    minHeight: 40,
-  },
-  subtitle: {
-    color: '#52615E',
-    fontSize: 15,
-    lineHeight: 22,
-    marginTop: 4,
-  },
-  recorderPanel: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#DCE5E2',
-    borderRadius: 8,
-    borderWidth: 1,
-    gap: 14,
-    padding: 16,
-  },
-  panelTitle: {
-    color: '#152320',
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  quickGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  quickButton: {
-    flexBasis: '47%',
-    flexGrow: 1,
-  },
-  recordingLabel: {
-    color: '#52615E',
-    fontSize: 14,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-  timer: {
-    color: '#10201D',
-    fontSize: 54,
-    fontWeight: '900',
-  },
-  sectionTitle: {
-    color: '#152320',
-    fontSize: 19,
-    fontWeight: '900',
-    marginTop: 6,
-  },
-  empty: {
-    color: '#64726F',
-    fontSize: 15,
-    paddingVertical: 20,
-    textAlign: 'center',
-  },
-  separator: {
-    height: 12,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    safeArea: {
+      backgroundColor: colors.page,
+      flex: 1,
+    },
+    content: {
+      padding: 20,
+      paddingBottom: 40,
+    },
+    header: {
+      gap: 18,
+    },
+    title: {
+      color: colors.ink,
+      flex: 1,
+      fontSize: 38,
+      fontWeight: '700',
+    },
+    titleRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 12,
+    },
+    signOutButton: {
+      minHeight: 40,
+    },
+    subtitle: {
+      color: colors.soft,
+      fontSize: 15,
+      lineHeight: 22,
+      marginTop: 4,
+    },
+    recorderPanel: {
+      backgroundColor: colors.violet,
+      borderRadius: 26,
+      gap: 16,
+      padding: 20,
+    },
+    panelTitle: {
+      color: '#FFFFFF',
+      fontSize: 24,
+      fontWeight: '700',
+    },
+    quickGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 10,
+    },
+    quickButton: {
+      flexBasis: '47%',
+      flexGrow: 1,
+    },
+    recordingLabel: {
+      color: '#FFFFFF',
+      fontSize: 16,
+      fontWeight: '600',
+    },
+    timer: {
+      color: '#FFFFFF',
+      fontSize: 76,
+      fontVariant: ['tabular-nums'],
+      fontWeight: '700',
+      letterSpacing: -3,
+    },
+    sectionTitle: {
+      color: colors.ink,
+      fontSize: 19,
+      fontWeight: '700',
+      marginTop: 6,
+    },
+    empty: {
+      color: colors.soft,
+      fontSize: 15,
+      paddingVertical: 20,
+      textAlign: 'center',
+    },
+    separator: {
+      height: 12,
+    },
+  });

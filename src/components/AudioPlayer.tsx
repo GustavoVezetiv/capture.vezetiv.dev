@@ -3,12 +3,14 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { formatDuration } from '../utils/format';
 import { PrimaryButton } from './PrimaryButton';
+import { type Colors, useStyles } from '../theme';
 
 type AudioPlayerProps = {
   uri: string;
 };
 
 export function AudioPlayer({ uri }: AudioPlayerProps) {
+  const styles = useStyles(createStyles);
   const player = useAudioPlayer(uri, { updateInterval: 500 });
   const status = useAudioPlayerStatus(player);
 
@@ -50,28 +52,29 @@ export function AudioPlayer({ uri }: AudioPlayerProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: '#F4F7F6',
-    borderRadius: 8,
-    gap: 14,
-    padding: 14,
-  },
-  time: {
-    color: '#152320',
-    fontSize: 22,
-    fontWeight: '800',
-  },
-  state: {
-    color: '#5B6966',
-    fontSize: 13,
-    marginTop: 2,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  action: {
-    flex: 1,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: colors.block,
+      borderRadius: 14,
+      gap: 14,
+      padding: 14,
+    },
+    time: {
+      color: colors.ink,
+      fontSize: 22,
+      fontWeight: '700',
+    },
+    state: {
+      color: colors.soft,
+      fontSize: 13,
+      marginTop: 2,
+    },
+    actions: {
+      flexDirection: 'row',
+      gap: 10,
+    },
+    action: {
+      flex: 1,
+    },
+  });

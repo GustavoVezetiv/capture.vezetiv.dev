@@ -5,7 +5,7 @@ import { CaptureApp } from './src/application/CaptureApp';
 export default function App() {
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <CaptureApp />
     </>
   );

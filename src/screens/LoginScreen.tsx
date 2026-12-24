@@ -13,8 +13,10 @@ import {
 
 import { PrimaryButton } from '../components/PrimaryButton';
 import { assertSupabaseConfigured, supabase } from '../services/supabaseClient';
+import { type Colors, useStyles } from '../theme';
 
 export function LoginScreen() {
+  const styles = useStyles(createStyles);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,6 +62,7 @@ export function LoginScreen() {
               keyboardType="email-address"
               onChangeText={setEmail}
               placeholder="voce@email.com"
+              placeholderTextColor={styles.subtitle.color}
               style={styles.input}
               value={email}
             />
@@ -71,6 +74,7 @@ export function LoginScreen() {
               autoCapitalize="none"
               onChangeText={setPassword}
               placeholder="Sua senha"
+              placeholderTextColor={styles.subtitle.color}
               secureTextEntry
               style={styles.input}
               value={password}
@@ -82,62 +86,60 @@ export function LoginScreen() {
             label={isSubmitting ? 'Entrando...' : 'Entrar'}
             onPress={signIn}
           />
-          {isSubmitting ? <ActivityIndicator color="#176B5B" /> : null}
+          {isSubmitting ? <ActivityIndicator color="#6546F0" /> : null}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    backgroundColor: '#F7FAF9',
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-    gap: 28,
-    justifyContent: 'center',
-    padding: 20,
-  },
-  header: {
-    gap: 8,
-  },
-  title: {
-    color: '#10201D',
-    fontSize: 36,
-    fontWeight: '900',
-  },
-  subtitle: {
-    color: '#52615E',
-    fontSize: 16,
-    lineHeight: 23,
-  },
-  form: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#DCE5E2',
-    borderRadius: 8,
-    borderWidth: 1,
-    gap: 16,
-    padding: 16,
-  },
-  field: {
-    gap: 6,
-  },
-  label: {
-    color: '#52615E',
-    fontSize: 13,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-  },
-  input: {
-    backgroundColor: '#F7FAF9',
-    borderColor: '#DCE5E2',
-    borderRadius: 8,
-    borderWidth: 1,
-    color: '#10201D',
-    fontSize: 16,
-    minHeight: 48,
-    paddingHorizontal: 12,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    safeArea: {
+      backgroundColor: colors.page,
+      flex: 1,
+    },
+    container: {
+      flex: 1,
+      gap: 28,
+      justifyContent: 'center',
+      padding: 20,
+    },
+    header: {
+      gap: 8,
+    },
+    title: {
+      color: colors.ink,
+      fontSize: 36,
+      fontWeight: '700',
+    },
+    subtitle: {
+      color: colors.soft,
+      fontSize: 16,
+      lineHeight: 23,
+    },
+    form: {
+      backgroundColor: colors.block,
+      borderRadius: 22,
+      gap: 16,
+      padding: 16,
+    },
+    field: {
+      gap: 6,
+    },
+    label: {
+      color: colors.soft,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    input: {
+      backgroundColor: colors.page,
+      borderColor: colors.fieldLine,
+      borderRadius: 14,
+      borderWidth: 1,
+      color: colors.ink,
+      fontSize: 16,
+      minHeight: 48,
+      paddingHorizontal: 12,
+    },
+  });
