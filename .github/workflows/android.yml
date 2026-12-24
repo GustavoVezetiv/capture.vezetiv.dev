@@ -42,13 +42,15 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          # Sem isto o avdmanager e o emulador procuram o aparelho em pastas diferentes.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" telas
           IMG='system-images;android-34;google_apis;x86_64'
           (yes || true) | sdkmanager --install emulator "$IMG" > /dev/null
           echo no | avdmanager create avd -n teste -k "$IMG" -d pixel_6 --force
           nohup emulator -avd teste -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulador.log 2>&1 &
+          trap 'cp /tmp/emulador.log telas/ || true' EXIT
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           adb install -r android/app/build/outputs/apk/release/app-release.apk
-          mkdir -p telas
           adb logcat -c
           for tema in no yes; do
             adb shell cmd uimode night "$tema"
